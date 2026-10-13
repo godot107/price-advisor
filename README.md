@@ -5,6 +5,10 @@
 A small web service that answers a retail pricing question with honest uncertainty: *how
 price-sensitive is this product, and what price maximises expected margin?*
 
+![Price Advisor](docs/screenshot.png)
+
+Write-up: [blog.md](blog.md).
+
 ## What it does
 
 1. **Model (offline).** Log-log demand per product with month effects. Each product's price

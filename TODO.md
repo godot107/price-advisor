@@ -3,8 +3,9 @@
 ## Ship
 - [ ] `aws login`, then `deploy/deploy_cost.sh` and `deploy/up.sh`.
 - [ ] Spaceship: A record `ml` → Elastic IP from the up.sh output (TTL 300).
-- [ ] `deploy/verify.sh` all green; screenshot for the README.
-- [ ] Push to GitHub (private first, like thinking-bayesian).
+- [ ] `deploy/verify.sh` all green.
+- [x] Push to GitHub (private).
+- [x] Blog draft (`blog.md`). Proofread it, then make the repo public so the images render.
 
 ## Next
 - [ ] Request logging without personal data (product, cost bucket, latency) for a usage view.
