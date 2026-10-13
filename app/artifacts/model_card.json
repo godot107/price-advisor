@@ -1,9 +1,23 @@
 {
  "model": "hierarchical log-log demand, partial pooling by category (NumPyro NUTS)",
- "trained_at": "2026-10-13T16:51Z",
- "git_sha": null,
+ "trained_at": "2026-10-13T17:02Z",
+ "git_sha": "0e91093",
+ "intended_use": "Decision support for list-price tests on the 52 products in the training data. Recommends a direction and a test step, not an automatic price.",
+ "not_for": [
+  "products outside the training data",
+  "prices far outside each product's observed range",
+  "automated repricing without a test"
+ ],
+ "known_limits": [
+  "observational prices (possible endogeneity bias toward zero)",
+  "constant elasticity is local; upward moves are optimistic",
+  "no cross-price effects between substitutes",
+  "no cost data (cost is an input)",
+  "static model: trained on 2017-2018 data, no live feedback"
+ ],
  "data": {
   "source": "Kaggle suddharshan/retail-price-optimization",
+  "sha256": "a1cd6562c1d65db5abecf57fa7084f8fee8ea13e88df64dd56bcf0de75b09461",
   "rows": 676,
   "products": 52,
   "categories": 9,

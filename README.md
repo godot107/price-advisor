@@ -70,6 +70,18 @@ deploy/down.sh             # delete it all (then delete the DNS record)
 
 Running cost is about $10 a month: t4g.micro ~$6.10, public IPv4 ~$3.65, 10 GB gp3 ~$0.80.
 
+## Design review
+
+Reviewed against Phillips, *Pricing and Revenue Optimization*, and Treveil et al., *Introducing
+MLOps* (full notes in [docs/TEXTBOOK_REVIEW.md](docs/TEXTBOOK_REVIEW.md)). The review led to five
+changes:
+- Upward price moves are flagged as optimistic. Constant elasticity is only a local model, and 22
+  of the 25 "edge" verdicts point up.
+- Every answer includes a bounded test step of at most 10% (test-and-learn).
+- Cross-price effects are documented as a limit.
+- The instance auto-recovers and auto-reboots.
+- The model version, data hash and git commit are recorded with an intended-use statement.
+
 ## Limits
 
 - 676 product-months of public Kaggle data, with observational prices. If prices were raised when
@@ -77,4 +89,6 @@ Running cost is about $10 a month: t4g.micro ~$6.10, public IPv4 ~$3.65, 10 GB g
   instrument.
 - The source has no cost data, so the default unit cost (60% of the typical price) is an
   assumption. Enter your own.
+- Each product is priced on its own; substitutes within a category aren't modelled.
+- It's a static model with no live feedback, so it can't detect its own drift.
 - Most products come back as "test". That's the honest answer for this much data.

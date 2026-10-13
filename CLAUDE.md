@@ -21,7 +21,7 @@ public Suddharshan retail panel (Kaggle).
 
 ```bash
 source .venv/bin/activate            # pip install -r app/requirements.txt httpx pytest
-pytest -q                            # 11 tests
+pytest -q                            # 13 tests
 cd app && uvicorn main:app --reload  # http://127.0.0.1:8000
 
 HTTP_PORT=8088 HTTPS_PORT=8443 docker compose -p pa-local up -d --build   # full stack locally (:443 is busy here)
@@ -52,4 +52,9 @@ cloudburn scan infra --config .cloudburn.yml
   `release.tgz`, and standard CPU credits. The Elastic IP keeps DNS stable across replacements.
 - **Teardown** deletes the Elastic IP. Delete the Spaceship `ml` A record at the same time, or the
   record dangles and the subdomain can be taken over.
+- **Textbook review** (`docs/TEXTBOOK_REVIEW.md`, Phillips + Treveil et al.):
+  - Upward moves are flagged as optimistic, because constant elasticity is a local model.
+  - Every answer includes a bounded test step (at most 10%), following Phillips's learn-and-earn method.
+  - The model version (SHA-256 prefix), training data hash and git sha are recorded.
+  - CloudWatch alarms recover or reboot the instance.
 - Tags follow `shared/TAGGING.md` (`project=price-advisor`, `environment=prod`, `component=app`).
