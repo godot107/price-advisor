@@ -1,0 +1,249 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  price-advisor: one Graviton EC2 instance running the FastAPI price advisor behind Caddy
+  (automatic Let's Encrypt HTTPS) via Docker Compose. No SSH: shell access is SSM Session
+  Manager, and releases arrive through a private S3 bucket (deploy/up.sh).
+
+Parameters:
+  DomainName:
+    Type: String
+    Default: ml.willieman.com
+    Description: >-
+      Hostname served over HTTPS. Point its A record at the PublicIp output; Caddy retries
+      until DNS resolves, then gets the certificate. Empty = plain HTTP on the IP (testing).
+      Changing it replaces the instance (it is baked into UserData); the Elastic IP stays.
+    AllowedPattern: "^$|^[a-z0-9.-]+\\.[a-z]{2,}$"
+
+  AdminEmail:
+    Type: String
+    Default: aws@willieman.com
+    Description: Let's Encrypt contact address (expiry notices). Only used with DomainName.
+
+  InstanceType:
+    Type: String
+    Default: t4g.micro
+    AllowedValues: [t4g.nano, t4g.micro, t4g.small]
+    Description: >-
+      Graviton (arm64). The app holds ~1 MB of posterior draws and uses ~35 MB RAM;
+      t4g.micro (1 GB) has headroom for the image build with the 1 GB swapfile.
+
+  ImageId:
+    Type: AWS::EC2::Image::Id
+    Default: ami-0bec8cef5313300ad
+    Description: >-
+      Pinned Ubuntu 24.04 arm64 (ubuntu-noble-24.04-arm64-server-20260923, us-east-1), so a new
+      Canonical release can't replace the instance during an ordinary deploy. Upgrade on purpose:
+      aws ssm get-parameter --name
+      /aws/service/canonical/ubuntu/server/24.04/stable/current/arm64/hvm/ebs-gp3/ami-id
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+
+Resources:
+  # Release drop only. Private, encrypted, short-lived objects.
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-releases
+            Status: Enabled
+            ExpirationInDays: 14
+            AbortIncompleteMultipartUpload: { DaysAfterInitiation: 1 }
+          # No storage-class transitions (CloudBurn S3-2, medium, accepted): a ~1 MB release
+          # lives 14 days at most, so a cheaper tier would never repay its transition fee.
+
+  ArtifactBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ArtifactBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource: [!GetAtt ArtifactBucket.Arn, !Sub "${ArtifactBucket.Arn}/*"]
+            Condition: { Bool: { aws:SecureTransport: "false" } }
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: read-release
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject          # read-only: the instance never writes back
+                Resource: !Sub "${ArtifactBucket.Arn}/release.tgz"
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP/HTTPS in; no SSH (use SSM Session Manager).
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0 }     # ACME + redirect
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0 }
+        - { IpProtocol: udp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0 }   # HTTP/3
+
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref ImageId
+        InstanceType: !Ref InstanceType
+        IamInstanceProfile: { Arn: !GetAtt InstanceProfile.Arn }
+        SecurityGroupIds: [!GetAtt WebSecurityGroup.GroupId]
+        MetadataOptions:
+          HttpTokens: required            # IMDSv2 only
+          HttpPutResponseHopLimit: 1      # containers can't reach instance credentials
+        BlockDeviceMappings:
+          - DeviceName: /dev/sda1
+            Ebs: { VolumeSize: 10, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+        TagSpecifications:
+          - ResourceType: instance
+            Tags: [{ Key: Name, Value: !Ref AWS::StackName }]
+          - ResourceType: volume
+            Tags: [{ Key: Name, Value: !Ref AWS::StackName }]
+        UserData:
+          Fn::Base64: !Sub
+            - |
+              #!/bin/bash
+              set -euxo pipefail
+              exec > >(tee /var/log/bootstrap.log) 2>&1
+              export DEBIAN_FRONTEND=noninteractive
+
+              apt-get update
+              apt-get install -y ca-certificates curl rsync unattended-upgrades
+              snap wait system seed.loaded
+              snap install aws-cli --classic
+
+              if [ ! -f /swapfile ]; then
+                fallocate -l 1G /swapfile && chmod 600 /swapfile
+                mkswap /swapfile && swapon /swapfile
+                echo '/swapfile none swap sw 0 0' >> /etc/fstab
+              fi
+
+              install -m 0755 -d /etc/apt/keyrings
+              curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+              chmod a+r /etc/apt/keyrings/docker.asc
+              echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable" \
+                > /etc/apt/sources.list.d/docker.list
+              apt-get update
+              apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+              systemctl enable --now docker
+              # Keep container logs bounded on a 10 GB disk.
+              echo '{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"3"}}' > /etc/docker/daemon.json
+              systemctl restart docker
+
+              APP_DIR=/opt/price-advisor
+              mkdir -p "$APP_DIR"
+              {
+                echo "SITE_ADDRESS=${SiteAddress}"
+                echo "ADMIN_EMAIL=${Email}"
+              } > "$APP_DIR/.env"
+              chmod 600 "$APP_DIR/.env"
+
+              cat > /usr/local/sbin/pa-deploy.sh <<'DEPLOY'
+              #!/bin/bash
+              set -euo pipefail
+              APP_DIR=/opt/price-advisor
+              for _ in $(seq 120); do [ -f /var/lib/bootstrap-complete ] && break; sleep 5; done
+              [ -f /var/lib/bootstrap-complete ] || { echo "bootstrap never finished"; exit 1; }
+              tmp=$(mktemp -d)
+              /snap/bin/aws s3 cp "s3://${ArtifactBucket}/release.tgz" "$tmp/release.tgz"
+              mkdir "$tmp/src" && tar -xzf "$tmp/release.tgz" -C "$tmp/src"
+              rsync -a --delete --exclude .env "$tmp/src/" "$APP_DIR/"
+              rm -rf "$tmp"
+              cd "$APP_DIR" && docker compose up -d --build --remove-orphans
+              docker image prune -f >/dev/null
+              for _ in $(seq 30); do
+                docker compose exec -T web python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz')" 2>/dev/null && break
+                sleep 2
+              done
+              docker compose ps
+              DEPLOY
+              chmod 700 /usr/local/sbin/pa-deploy.sh
+
+              cat > /etc/systemd/system/price-advisor.service <<'UNIT'
+              [Unit]
+              Description=price-advisor (FastAPI + Caddy via Docker Compose)
+              Requires=docker.service
+              After=docker.service network-online.target
+              ConditionPathExists=/opt/price-advisor/compose.yaml
+
+              [Service]
+              Type=oneshot
+              RemainAfterExit=yes
+              WorkingDirectory=/opt/price-advisor
+              ExecStart=/usr/bin/docker compose up -d
+              ExecStop=/usr/bin/docker compose down
+
+              [Install]
+              WantedBy=multi-user.target
+              UNIT
+              systemctl daemon-reload
+              systemctl enable price-advisor.service
+
+              touch /var/lib/bootstrap-complete
+            - SiteAddress: !If [HasDomain, !Ref DomainName, ":80"]
+              Email: !If [HasDomain, !Ref AdminEmail, "unused@example.invalid"]
+
+  Instance:
+    Type: AWS::EC2::Instance
+    Properties:
+      # Standard credits: past the baseline the site slows down instead of billing surplus CPU.
+      CreditSpecification:
+        CPUCredits: standard
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+
+  # Elastic IP: the DNS A record survives instance replacement (AMI upgrade, domain change).
+  # Costs the same as the auto-assigned public IPv4 while attached.
+  PublicAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref Instance
+
+Outputs:
+  InstanceId:
+    Value: !Ref Instance
+  PublicIp:
+    Value: !Ref PublicAddress
+  ArtifactBucket:
+    Value: !Ref ArtifactBucket
+  SiteUrl:
+    Value: !If [HasDomain, !Sub "https://${DomainName}", !Sub "http://${PublicAddress}"]
+  DnsRecord:
+    Condition: HasDomain
+    Description: Create this A record at the DNS provider (Spaceship), TTL 300.
+    Value: !Sub "${DomainName}  A  ${PublicAddress}"
+  ShellCommand:
+    Value: !Sub "aws ssm start-session --target ${Instance} --region ${AWS::Region}"

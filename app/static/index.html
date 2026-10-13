@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Price Advisor</title>
+  <meta name="description" content="Bayesian price recommendations: how price-sensitive is each product, and what price maximises expected margin?">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Price Advisor</h1>
+  <p class="lede">Pick a product and enter your unit cost. The model estimates how strongly demand
+    reacts to price, with honest uncertainty, and recommends the price with the highest
+    <em>expected</em> monthly margin.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Inputs">
+    <label>Product
+      <select id="product"></select>
+    </label>
+    <label>Unit cost ($)
+      <input id="cost" type="number" min="0.01" step="0.01" inputmode="decimal">
+    </label>
+    <label>Current price ($)
+      <input id="current" type="number" min="0.01" step="0.01" inputmode="decimal">
+    </label>
+    <button id="go" type="button">Recommend</button>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="result" hidden>
+    <div class="cards">
+      <div class="card">
+        <span class="k">Recommended price</span>
+        <span class="v" id="rec"></span>
+        <span class="s" id="rec-sub"></span>
+      </div>
+      <div class="card">
+        <span class="k">Expected monthly margin</span>
+        <span class="v" id="margin"></span>
+        <span class="s" id="margin-sub"></span>
+      </div>
+      <div class="card">
+        <span class="k">Chance it beats today's price</span>
+        <span class="v" id="pbetter"></span>
+        <span class="s" id="pbetter-sub"></span>
+      </div>
+      <div class="card">
+        <span class="k">Price sensitivity (elasticity)</span>
+        <span class="v" id="elast"></span>
+        <span class="s" id="elast-sub"></span>
+      </div>
+    </div>
+    <p id="advice" class="advice"></p>
+    <div class="chart-wrap"><canvas id="chart" aria-label="Expected margin by price"></canvas></div>
+  </section>
+
+  <section class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>Model.</strong> Log-log demand per product with month effects. Each product's
+        elasticity is <em>partially pooled</em> toward its category, so products with little
+        data borrow strength from similar ones. Fitted with NUTS (NumPyro) offline; the server
+        holds 1,000 posterior draws and does the maths per request.</li>
+      <li><strong>Decision.</strong> For each candidate price, margin is averaged over all draws,
+        and the price with the highest average wins. The "plug-in" price treats the single best
+        guess of the elasticity as certain, for comparison.</li>
+      <li><strong>Trusted range.</strong> Prices are only searched from 85% of the lowest to 120%
+        of the highest price the product has sold at. Beyond that is extrapolation.</li>
+    </ul>
+    <h2>Limits</h2>
+    <ul>
+      <li>676 product-months from a public Kaggle dataset; observed, not experimental, prices. If
+        prices were raised when demand was already high, elasticities are biased toward zero.</li>
+      <li>No cost data in the source; the default cost is an assumption (60% of the typical price).</li>
+      <li>Most products come back as "test before switching". That is the honest answer for this
+        much data, and the point of showing uncertainty.</li>
+    </ul>
+    <p class="meta" id="card"></p>
+    <p class="meta">API: <a href="/api/docs">/api/docs</a> ·
+      Code: <a href="https://github.com/godot107/price-advisor">github.com/godot107/price-advisor</a></p>
+  </section>
+</main>
+
+<script src="/static/vendor/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+jax[cpu]>=0.4.30
+numpyro>=0.15
+numpy>=1.26
+pandas>=2.2
+safetensors>=0.4

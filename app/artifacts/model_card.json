@@ -1,0 +1,25 @@
+{
+ "model": "hierarchical log-log demand, partial pooling by category (NumPyro NUTS)",
+ "trained_at": "2026-10-13T16:51Z",
+ "git_sha": null,
+ "data": {
+  "source": "Kaggle suddharshan/retail-price-optimization",
+  "rows": 676,
+  "products": 52,
+  "categories": 9,
+  "months": 20
+ },
+ "sampler": {
+  "warmup": 1000,
+  "samples": 1000,
+  "chains": 4,
+  "served_draws": 1000
+ },
+ "diagnostics": {
+  "max_rhat": 1.0056,
+  "min_ess": 1045.7,
+  "divergences": 0,
+  "ok": true
+ },
+ "pooled_elasticity_mean": -2.457
+}

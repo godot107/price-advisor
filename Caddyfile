@@ -1,0 +1,22 @@
+# TLS (automatic Let's Encrypt when SITE_ADDRESS is a hostname) and a reverse proxy to the app.
+{
+	email {$ADMIN_EMAIL}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		max_size 16KB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# The UI loads only same-origin assets. /api/docs (Swagger UI) loads from jsdelivr.
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self' data: https://fastapi.tiangolo.com; frame-ancestors 'none'"
+		-Server
+	}
+	reverse_proxy web:8000
+}

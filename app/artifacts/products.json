@@ -1,0 +1,522 @@
+[
+ {
+  "id": "bed1",
+  "category": "bed_bath_table",
+  "ref_price": 42.11,
+  "last_price": 39.24,
+  "min_price": 39.24,
+  "max_price": 45.95,
+  "months": 16,
+  "median_qty": 7.0
+ },
+ {
+  "id": "bed2",
+  "category": "bed_bath_table",
+  "ref_price": 86.65,
+  "last_price": 74.0,
+  "min_price": 74.0,
+  "max_price": 89.9,
+  "months": 19,
+  "median_qty": 22.0
+ },
+ {
+  "id": "bed3",
+  "category": "bed_bath_table",
+  "ref_price": 91.93,
+  "last_price": 84.9,
+  "min_price": 84.9,
+  "max_price": 99.0,
+  "months": 11,
+  "median_qty": 9.0
+ },
+ {
+  "id": "bed4",
+  "category": "bed_bath_table",
+  "ref_price": 46.71,
+  "last_price": 47.9,
+  "min_price": 44.15,
+  "max_price": 47.9,
+  "months": 10,
+  "median_qty": 10.0
+ },
+ {
+  "id": "bed5",
+  "category": "bed_bath_table",
+  "ref_price": 197.47,
+  "last_price": 163.4,
+  "min_price": 163.4,
+  "max_price": 215.0,
+  "months": 5,
+  "median_qty": 32.0
+ },
+ {
+  "id": "computers1",
+  "category": "computers_accessories",
+  "ref_price": 91.65,
+  "last_price": 79.9,
+  "min_price": 66.34,
+  "max_price": 109.9,
+  "months": 15,
+  "median_qty": 5.0
+ },
+ {
+  "id": "computers2",
+  "category": "computers_accessories",
+  "ref_price": 86.4,
+  "last_price": 77.9,
+  "min_price": 77.9,
+  "max_price": 109.9,
+  "months": 10,
+  "median_qty": 11.5
+ },
+ {
+  "id": "computers3",
+  "category": "computers_accessories",
+  "ref_price": 142.96,
+  "last_price": 132.97,
+  "min_price": 132.97,
+  "max_price": 178.06,
+  "months": 10,
+  "median_qty": 12.5
+ },
+ {
+  "id": "computers4",
+  "category": "computers_accessories",
+  "ref_price": 140.68,
+  "last_price": 119.99,
+  "min_price": 114.49,
+  "max_price": 159.99,
+  "months": 18,
+  "median_qty": 14.0
+ },
+ {
+  "id": "computers5",
+  "category": "computers_accessories",
+  "ref_price": 97.1,
+  "last_price": 78.9,
+  "min_price": 77.16,
+  "max_price": 167.0,
+  "months": 8,
+  "median_qty": 4.5
+ },
+ {
+  "id": "computers6",
+  "category": "computers_accessories",
+  "ref_price": 149.96,
+  "last_price": 149.9,
+  "min_price": 149.9,
+  "max_price": 150.35,
+  "months": 8,
+  "median_qty": 31.0
+ },
+ {
+  "id": "consoles1",
+  "category": "consoles_games",
+  "ref_price": 27.4,
+  "last_price": 36.2,
+  "min_price": 19.9,
+  "max_price": 36.2,
+  "months": 12,
+  "median_qty": 8.0
+ },
+ {
+  "id": "consoles2",
+  "category": "consoles_games",
+  "ref_price": 25.02,
+  "last_price": 34.2,
+  "min_price": 19.9,
+  "max_price": 34.2,
+  "months": 10,
+  "median_qty": 9.5
+ },
+ {
+  "id": "cool1",
+  "category": "cool_stuff",
+  "ref_price": 98.27,
+  "last_price": 89.86,
+  "min_price": 85.7,
+  "max_price": 99.99,
+  "months": 15,
+  "median_qty": 4.0
+ },
+ {
+  "id": "cool2",
+  "category": "cool_stuff",
+  "ref_price": 128.14,
+  "last_price": 129.99,
+  "min_price": 116.93,
+  "max_price": 129.99,
+  "months": 13,
+  "median_qty": 9.0
+ },
+ {
+  "id": "cool3",
+  "category": "cool_stuff",
+  "ref_price": 39.78,
+  "last_price": 65.0,
+  "min_price": 29.5,
+  "max_price": 65.0,
+  "months": 7,
+  "median_qty": 4.0
+ },
+ {
+  "id": "cool4",
+  "category": "cool_stuff",
+  "ref_price": 158.03,
+  "last_price": 169.99,
+  "min_price": 134.99,
+  "max_price": 176.99,
+  "months": 9,
+  "median_qty": 11.0
+ },
+ {
+  "id": "cool5",
+  "category": "cool_stuff",
+  "ref_price": 98.56,
+  "last_price": 84.69,
+  "min_price": 84.69,
+  "max_price": 99.99,
+  "months": 13,
+  "median_qty": 6.0
+ },
+ {
+  "id": "furniture1",
+  "category": "furniture_decor",
+  "ref_price": 36.71,
+  "last_price": 35.0,
+  "min_price": 35.0,
+  "max_price": 38.4,
+  "months": 13,
+  "median_qty": 12.0
+ },
+ {
+  "id": "furniture2",
+  "category": "furniture_decor",
+  "ref_price": 76.94,
+  "last_price": 103.23,
+  "min_price": 69.9,
+  "max_price": 103.23,
+  "months": 13,
+  "median_qty": 44.0
+ },
+ {
+  "id": "furniture3",
+  "category": "furniture_decor",
+  "ref_price": 36.67,
+  "last_price": 35.0,
+  "min_price": 34.58,
+  "max_price": 38.4,
+  "months": 12,
+  "median_qty": 4.0
+ },
+ {
+  "id": "furniture4",
+  "category": "furniture_decor",
+  "ref_price": 95.83,
+  "last_price": 83.83,
+  "min_price": 78.54,
+  "max_price": 99.9,
+  "months": 10,
+  "median_qty": 12.5
+ },
+ {
+  "id": "garden1",
+  "category": "garden_tools",
+  "ref_price": 105.19,
+  "last_price": 98.32,
+  "min_price": 89.99,
+  "max_price": 127.73,
+  "months": 18,
+  "median_qty": 6.0
+ },
+ {
+  "id": "garden10",
+  "category": "garden_tools",
+  "ref_price": 54.88,
+  "last_price": 49.9,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 16,
+  "median_qty": 23.0
+ },
+ {
+  "id": "garden2",
+  "category": "garden_tools",
+  "ref_price": 54.65,
+  "last_price": 49.9,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 17,
+  "median_qty": 4.0
+ },
+ {
+  "id": "garden3",
+  "category": "garden_tools",
+  "ref_price": 104.85,
+  "last_price": 99.99,
+  "min_price": 89.99,
+  "max_price": 123.33,
+  "months": 18,
+  "median_qty": 7.5
+ },
+ {
+  "id": "garden4",
+  "category": "garden_tools",
+  "ref_price": 54.14,
+  "last_price": 49.9,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 14,
+  "median_qty": 25.5
+ },
+ {
+  "id": "garden5",
+  "category": "garden_tools",
+  "ref_price": 94.12,
+  "last_price": 101.0,
+  "min_price": 69.9,
+  "max_price": 101.0,
+  "months": 14,
+  "median_qty": 7.5
+ },
+ {
+  "id": "garden6",
+  "category": "garden_tools",
+  "ref_price": 54.73,
+  "last_price": 49.91,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 16,
+  "median_qty": 34.0
+ },
+ {
+  "id": "garden7",
+  "category": "garden_tools",
+  "ref_price": 54.8,
+  "last_price": 49.9,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 16,
+  "median_qty": 6.5
+ },
+ {
+  "id": "garden8",
+  "category": "garden_tools",
+  "ref_price": 172.19,
+  "last_price": 139.0,
+  "min_price": 139.0,
+  "max_price": 187.85,
+  "months": 14,
+  "median_qty": 9.0
+ },
+ {
+  "id": "garden9",
+  "category": "garden_tools",
+  "ref_price": 55.1,
+  "last_price": 49.9,
+  "min_price": 49.9,
+  "max_price": 59.9,
+  "months": 17,
+  "median_qty": 19.0
+ },
+ {
+  "id": "health1",
+  "category": "health_beauty",
+  "ref_price": 84.99,
+  "last_price": 84.99,
+  "min_price": 84.99,
+  "max_price": 84.99,
+  "months": 9,
+  "median_qty": 4.0
+ },
+ {
+  "id": "health10",
+  "category": "health_beauty",
+  "ref_price": 50.5,
+  "last_price": 50.71,
+  "min_price": 47.36,
+  "max_price": 53.7,
+  "months": 7,
+  "median_qty": 18.0
+ },
+ {
+  "id": "health2",
+  "category": "health_beauty",
+  "ref_price": 326.98,
+  "last_price": 330.0,
+  "min_price": 325.0,
+  "max_price": 330.0,
+  "months": 13,
+  "median_qty": 13.0
+ },
+ {
+  "id": "health3",
+  "category": "health_beauty",
+  "ref_price": 117.19,
+  "last_price": 122.99,
+  "min_price": 110.99,
+  "max_price": 122.99,
+  "months": 8,
+  "median_qty": 18.0
+ },
+ {
+  "id": "health4",
+  "category": "health_beauty",
+  "ref_price": 29.9,
+  "last_price": 29.9,
+  "min_price": 29.9,
+  "max_price": 29.9,
+  "months": 11,
+  "median_qty": 13.0
+ },
+ {
+  "id": "health5",
+  "category": "health_beauty",
+  "ref_price": 350.65,
+  "last_price": 364.0,
+  "min_price": 322.14,
+  "max_price": 364.0,
+  "months": 20,
+  "median_qty": 7.5
+ },
+ {
+  "id": "health6",
+  "category": "health_beauty",
+  "ref_price": 64.96,
+  "last_price": 66.99,
+  "min_price": 61.99,
+  "max_price": 66.99,
+  "months": 7,
+  "median_qty": 26.0
+ },
+ {
+  "id": "health7",
+  "category": "health_beauty",
+  "ref_price": 60.44,
+  "last_price": 58.99,
+  "min_price": 58.8,
+  "max_price": 64.99,
+  "months": 20,
+  "median_qty": 9.5
+ },
+ {
+  "id": "health8",
+  "category": "health_beauty",
+  "ref_price": 86.74,
+  "last_price": 82.82,
+  "min_price": 79.99,
+  "max_price": 89.99,
+  "months": 17,
+  "median_qty": 16.0
+ },
+ {
+  "id": "health9",
+  "category": "health_beauty",
+  "ref_price": 22.54,
+  "last_price": 23.99,
+  "min_price": 19.99,
+  "max_price": 23.99,
+  "months": 18,
+  "median_qty": 15.0
+ },
+ {
+  "id": "perfumery1",
+  "category": "perfumery",
+  "ref_price": 54.78,
+  "last_price": 49.99,
+  "min_price": 49.99,
+  "max_price": 56.99,
+  "months": 13,
+  "median_qty": 8.0
+ },
+ {
+  "id": "perfumery2",
+  "category": "perfumery",
+  "ref_price": 123.43,
+  "last_price": 116.91,
+  "min_price": 116.91,
+  "max_price": 142.5,
+  "months": 13,
+  "median_qty": 8.0
+ },
+ {
+  "id": "watches1",
+  "category": "watches_gifts",
+  "ref_price": 177.44,
+  "last_price": 145.55,
+  "min_price": 132.53,
+  "max_price": 255.61,
+  "months": 17,
+  "median_qty": 9.0
+ },
+ {
+  "id": "watches2",
+  "category": "watches_gifts",
+  "ref_price": 143.91,
+  "last_price": 138.0,
+  "min_price": 118.13,
+  "max_price": 171.79,
+  "months": 15,
+  "median_qty": 8.0
+ },
+ {
+  "id": "watches3",
+  "category": "watches_gifts",
+  "ref_price": 77.99,
+  "last_price": 77.82,
+  "min_price": 77.82,
+  "max_price": 78.0,
+  "months": 15,
+  "median_qty": 5.0
+ },
+ {
+  "id": "watches4",
+  "category": "watches_gifts",
+  "ref_price": 106.25,
+  "last_price": 105.0,
+  "min_price": 105.0,
+  "max_price": 108.0,
+  "months": 10,
+  "median_qty": 21.0
+ },
+ {
+  "id": "watches5",
+  "category": "watches_gifts",
+  "ref_price": 213.68,
+  "last_price": 199.0,
+  "min_price": 199.0,
+  "max_price": 229.9,
+  "months": 10,
+  "median_qty": 12.5
+ },
+ {
+  "id": "watches6",
+  "category": "watches_gifts",
+  "ref_price": 131.0,
+  "last_price": 112.0,
+  "min_price": 103.79,
+  "max_price": 163.0,
+  "months": 14,
+  "median_qty": 11.0
+ },
+ {
+  "id": "watches7",
+  "category": "watches_gifts",
+  "ref_price": 299.8,
+  "last_price": 169.35,
+  "min_price": 169.35,
+  "max_price": 348.8,
+  "months": 12,
+  "median_qty": 6.0
+ },
+ {
+  "id": "watches8",
+  "category": "watches_gifts",
+  "ref_price": 180.88,
+  "last_price": 157.95,
+  "min_price": 145.17,
+  "max_price": 239.9,
+  "months": 10,
+  "median_qty": 11.0
+ }
+]
