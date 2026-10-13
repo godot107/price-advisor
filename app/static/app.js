@@ -49,7 +49,7 @@ async function loadProducts() {
 async function loadCard() {
   const c = await (await fetch("/api/model")).json();
   const d = c.diagnostics;
-  $("card").textContent = `Model trained ${c.trained_at} on ${c.data.rows} rows (${c.data.products} products, ` +
+  $("card").textContent = `Model ${c.model_version}, trained ${c.trained_at} on ${c.data.rows} rows (${c.data.products} products, ` +
     `${c.data.categories} categories). Convergence: max R-hat ${d.max_rhat}, min ESS ${Math.round(d.min_ess)}, ` +
     `${d.divergences} divergences.`;
 }
@@ -115,7 +115,15 @@ async function run() {
   $("pbetter-sub").textContent = "share of posterior draws";
   $("elast").textContent = e.elasticity_mean.toFixed(2);
   $("elast-sub").textContent = `90%: ${e.elasticity_90ci[0].toFixed(2)} to ${e.elasticity_90ci[1].toFixed(2)} · P(elastic) ${pct(e.p_elastic)}`;
-  $("advice").textContent = ADVICE[r.advice];
+  let advice = ADVICE[r.advice];
+  if (r.advice !== "switch" && r.suggested_test_price !== r.current_price) {
+    advice += ` Suggested next test: ${money(r.suggested_test_price)} (a step of at most 10%).`;
+  }
+  if (r.raises_price) {
+    advice += " Price increases are the optimistic direction: this model holds price sensitivity constant, " +
+      "but real demand usually gets more sensitive as price rises.";
+  }
+  $("advice").textContent = advice;
   $("advice").className = "advice " + r.advice;
   $("result").hidden = false;
   draw(r);

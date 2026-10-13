@@ -76,6 +76,10 @@
       <li>676 product-months from a public Kaggle dataset; observed, not experimental, prices. If
         prices were raised when demand was already high, elasticities are biased toward zero.</li>
       <li>No cost data in the source; the default cost is an assumption (60% of the typical price).</li>
+      <li>Each product is priced on its own. Products in the same category may be substitutes, so
+        repricing one can shift sales to its neighbours (cross-price effects aren't modelled).</li>
+      <li>Constant price sensitivity is a local approximation, trusted only near prices the product
+        has sold at. Upward moves are the optimistic direction.</li>
       <li>Most products come back as "test before switching". That is the honest answer for this
         much data, and the point of showing uncertainty.</li>
     </ul>

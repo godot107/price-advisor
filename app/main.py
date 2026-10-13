@@ -24,8 +24,8 @@ def healthz():
 
 @app.get("/api/model")
 def model_card():
-    """Training data, sampler settings and convergence diagnostics of the served model."""
-    return MODEL.card
+    """Training data, sampler settings, diagnostics, intended use and the served model version."""
+    return {**MODEL.card, "model_version": MODEL.version}
 
 
 @app.get("/api/products")

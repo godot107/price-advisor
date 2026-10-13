@@ -23,6 +23,9 @@ GRID_POINTS = 121
 # approximation, and far outside the observed range it is extrapolation, not evidence.
 RANGE_BELOW, RANGE_ABOVE = 0.85, 1.20
 CONFIDENT = 0.8        # P(recommended beats current) needed to say "switch" rather than "test"
+# Test-and-learn (Phillips, Pricing and Revenue Optimization, sec. 5.5): when the evidence isn't
+# decisive, move toward the recommendation in a small step and measure, rather than jumping.
+TEST_STEP = 0.10       # max relative price change suggested for one test
 ARTIFACT_FILES = ("model.safetensors", "products.json", "model_card.json")
 PRODUCT_KEYS = {"id", "category", "ref_price", "last_price", "min_price", "max_price", "months", "median_qty"}
 
@@ -33,6 +36,8 @@ class Model:
     q_ref: np.ndarray         # (draws, products)
     products: list[dict]
     card: dict
+
+    version: str = ""         # first 12 hex of the safetensors SHA-256
 
     @property
     def index(self) -> dict[str, int]:
@@ -63,14 +68,17 @@ def load(path: Path = ARTIFACTS, check: bool = True) -> Model:
     for p in products:
         if set(p) != PRODUCT_KEYS or not 0 < p["min_price"] <= p["max_price"]:
             raise ValueError(f"malformed product record: {p.get('id')!r}")
-    return Model(beta=beta.astype(np.float64), q_ref=q_ref.astype(np.float64), products=products, card=card)
+    version = json.loads((path / "manifest.json").read_text()).get("model.safetensors", "")[:12]
+    return Model(beta=beta.astype(np.float64), q_ref=q_ref.astype(np.float64), products=products,
+                 card=card, version=version)
 
 
 def summarize(model: Model, i: int) -> dict:
     b = model.beta[:, i]
     lo, hi = np.quantile(b, [0.05, 0.95])
     return {**model.products[i], "elasticity_mean": float(b.mean()),
-            "elasticity_90ci": [float(lo), float(hi)], "p_elastic": float(np.mean(b < -1))}
+            "elasticity_90ci": [float(lo), float(hi)], "p_elastic": float(np.mean(b < -1)),
+            "p_inelastic": float(np.mean(b > -1))}
 
 
 def price_grid(prod: dict, unit_cost: float, n: int = GRID_POINTS) -> np.ndarray:
@@ -123,7 +131,15 @@ def recommend(model: Model, product_id: str, unit_cost: float | None = None,
     else:
         advice = "test"
     lo, hi = np.quantile(m, [0.05, 0.95], axis=0)
+    # Constant elasticity is a *local* model (Phillips sec. 3.3.3): with an inelastic draw
+    # (beta > -1) margin rises without bound in price, and real demand grows more price-sensitive
+    # as price rises. So upward moves are the optimistic direction; the response says so.
+    raises = bayes_price > current
+    step = min(abs(bayes_price - current), TEST_STEP * current)
+    test_price = round(current + (step if raises else -step), 2)
     return {"product": summarize(model, i), "unit_cost": unit_cost, "current_price": current,
+            "model_version": model.version,
+            "suggested_test_price": test_price, "raises_price": bool(raises),
             "recommended_price": round(bayes_price, 2), "plugin_price": round(plugin_price, 2),
             "expected_margin_current": float(m_cur.mean()),
             "expected_margin_recommended": float(expected[k]),

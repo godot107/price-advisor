@@ -85,6 +85,7 @@ def main():
     if path is None or not path.exists():
         raise SystemExit("retail_price.csv not found. Fetch it with:\n  kaggle datasets download "
                          "-d suddharshan/retail-price-optimization -p data --unzip")
+    data_sha = hashlib.sha256(path.read_bytes()).hexdigest()
     df = load(path)
     prods = pd.Index(sorted(df["product_id"].unique()))
     cats = pd.Index(sorted(df["category"].unique()))
@@ -135,7 +136,15 @@ def main():
         sha = None
     card = {"model": "hierarchical log-log demand, partial pooling by category (NumPyro NUTS)",
             "trained_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "git_sha": sha,
-            "data": {"source": "Kaggle suddharshan/retail-price-optimization", "rows": len(df),
+            "intended_use": "Decision support for list-price tests on the 52 products in the training "
+                            "data. Recommends a direction and a test step, not an automatic price.",
+            "not_for": ["products outside the training data", "prices far outside each product's "
+                        "observed range", "automated repricing without a test"],
+            "known_limits": ["observational prices (possible endogeneity bias toward zero)",
+                             "constant elasticity is local; upward moves are optimistic",
+                             "no cross-price effects between substitutes", "no cost data (cost is an input)",
+                             "static model: trained on 2017-2018 data, no live feedback"],
+            "data": {"source": "Kaggle suddharshan/retail-price-optimization", "sha256": data_sha, "rows": len(df),
                      "products": len(prods), "categories": len(cats),
                      "months": int(df["t"].nunique())},
             "sampler": {"warmup": WARMUP, "samples": SAMPLES, "chains": CHAINS, "served_draws": SERVE_DRAWS},

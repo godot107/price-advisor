@@ -87,3 +87,17 @@ def test_malformed_tensors_are_refused(tmp_path):
     sign(tmp_path)
     with pytest.raises(ValueError, match="finite"):
         advisor.load(tmp_path)
+
+
+def test_test_step_is_bounded_and_points_toward_recommendation(tmp_path):
+    m = toy(tmp_path, -1.05)          # optimum far above current: step must be capped at 10%
+    r = advisor.recommend(m, "p1", unit_cost=6.0)
+    assert r["raises_price"] is True
+    assert r["suggested_test_price"] == pytest.approx(11.0, abs=0.01)
+
+
+def test_model_version_is_manifest_hash_prefix(tmp_path):
+    m = toy(tmp_path, -3.0)
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    assert m.version == manifest["model.safetensors"][:12]
+    assert advisor.recommend(m, "p1", unit_cost=6.0)["model_version"] == m.version
